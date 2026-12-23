@@ -232,8 +232,12 @@ const FAECHER = {
   ls:[{kurz:"Lernsituation SG 01", titel:"Netzteil der Türsprechanlage", text:"Servicemappe zur Lernsituation: Netzteil der Türsprechanlage analysieren und prüfen.", url:"https://bs1-et.github.io/EEG11-SG-01-Netzteil-Tuersprechanlage/"}],
   folgt:"Weitere Lernsituationen folgen, sobald sie im Unterricht beginnen."},
  iet:{icon:"⚡", fach:"Installations- und Energietechnik", lf:"LF 5 · Elektroenergieversorgung und Sicherheit von Anlagen und Geräten konzipieren",
-  ls:[], folgt:"Die Lernsituationen erscheinen hier, sobald sie im Unterricht beginnen. Zum Üben: Lernfit IET."}
+  ls:[{kurz:"Lernsituation IET 01", titel:"Stromschlag im Vereinsheim", text:"Schadensakte: Unfall aufklären, Schutzmaßnahmen nachweisen, Gutachten vertreten.", url:"https://bs1-et.github.io/EEG11-IET-01-Schadensfall-Vereinsheim/", nurLehrer:true}],
+  folgt:"Die Lernsituationen erscheinen hier, sobald sie im Unterricht beginnen. Zum Üben: Lernfit IET."}
 };
+/* Lehrermodus: EEG11/?L1 an, ?L0 aus. Einträge mit nurLehrer:true sieht die Klasse nicht. */
+const LEHRER_LS=(()=>{const q=location.search;let l=/[?&]L1\b/.test(q);try{if(l)localStorage.setItem("bs1-lehrer","1");if(/[?&]L0\b/.test(q))localStorage.removeItem("bs1-lehrer");l=l||localStorage.getItem("bs1-lehrer")==="1";}catch(e){}return l;})();
+Object.values(FAECHER).forEach(f=>{f.ls=f.ls.filter(l=>!l.nurLehrer||LEHRER_LS);});
 document.getElementById("faecher").innerHTML = Object.entries(FAECHER).map(([k,f])=>`<a class="station" href="#${k}"><div class="app"><div class="icon">${f.icon}</div><div>
   <div class="nr">Lernsituationen</div><h3>${f.fach}</h3><p class="klein">${f.lf}</p>
   <p>${f.ls.length?f.ls.length+(f.ls.length===1?" Lernsituation":" Lernsituationen"):"Lernsituationen folgen"}</p>
@@ -247,7 +251,7 @@ function fachAnzeigen(){
   <h2 style="margin-top:12px">${f.icon} ${f.fach}</h2><p class="klein">${f.lf}</p>
   <p>Wähle die Lernsituation, an der deine Klasse gerade arbeitet.</p></div>
   <div class="raster">${f.ls.map(l=>`<a class="station" href="${l.url}"><div class="app"><div class="icon">${f.icon}</div><div>
-   <div class="nr">${l.kurz}</div><h3>${l.titel}</h3><p>${l.text}</p><span class="btn">Lernsituation öffnen →</span></div></div></a>`).join("")}
+   <div class="nr">${l.kurz}${l.nurLehrer?" · 🔒 nur Lehrermodus":""}</div><h3>${l.titel}</h3><p>${l.text}</p><span class="btn">Lernsituation öffnen →</span></div></div></a>`).join("")}
    <div class="station zu"><div class="app"><div class="icon">⏳</div><div><h3>Weitere folgen</h3><p>${f.folgt}</p></div></div></div></div>`;
  window.scrollTo(0,0);
 }
